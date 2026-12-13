@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kay Jay The Quiet Kid | HQ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Official HQ of Kay Jay The Quiet Kid. Music, lyrics, news and drops.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#232220;--ink:#d8d0bd;--dim:#8f897b;--tape:#e0b72b;--line:#3a3834;--card:#2c2a27}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Archivo,system-ui,sans-serif;min-height:100vh;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:var(--ink)}
+h1,h2,h3{font-family:'Saira Stencil One',Impact,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .5em}
+#banner{display:none;position:sticky;top:0;z-index:20;padding:8px 14px;color:#111;font-weight:600;text-align:center;
+background:repeating-linear-gradient(-45deg,var(--tape) 0 18px,#161513 18px 36px)}
+#banner span{background:var(--tape);padding:3px 12px;display:inline-block}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 5vw;border-bottom:2px solid var(--line);flex-wrap:wrap}
+.logo{font-family:'Saira Stencil One',Impact,sans-serif;text-decoration:none;font-size:1.3rem}
+nav a{margin-left:18px;text-decoration:none;color:var(--dim);padding:6px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a.on{color:var(--ink);border-color:var(--tape)}
+main{max-width:980px;margin:0 auto;padding:32px 5vw 80px}
+.hero{padding:6vh 0 4vh}
+.hero h1{font-size:clamp(3.4rem,17vw,9rem);letter-spacing:-.01em;margin:0}
+.hero h1 small{display:block;font-size:.28em;color:var(--tape);letter-spacing:.04em;margin-top:.3em}
+.hero p{max-width:44ch;color:var(--dim);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.song{display:block;text-decoration:none}
+.song img,.ph{width:100%;aspect-ratio:1;object-fit:cover;display:block;border:2px solid var(--line);background:var(--card)}
+.song:hover img{border-color:var(--tape)}
+.song b{display:block;margin-top:8px}.song i{color:var(--dim);font-style:normal;font-size:.9rem}
+.post{border-top:2px solid var(--line);padding:22px 0}
+.post a{text-decoration:none}.post h3{font-size:1.7rem}
+.meta{color:var(--dim);font-size:.9rem}
+.body,.lyrics{white-space:pre-wrap;max-width:62ch}
+.lyrics{font-size:1.1rem;line-height:1.8;border-left:4px solid var(--tape);padding-left:18px;margin-top:28px}
+iframe{width:100%;border:0;border-radius:12px;margin:16px 0}
+.cover{width:min(100%,380px);border:2px solid var(--line)}
+input,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);padding:11px 12px;width:100%;margin:6px 0 14px;border-radius:0}
+textarea{min-height:140px}
+button,.btn{background:var(--tape);color:#161513;font-weight:600;border-color:var(--tape);cursor:pointer;width:auto;padding:11px 22px}
+button.ghost{background:none;color:var(--ink);border-color:var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.panel{background:var(--card);border:2px solid var(--line);padding:20px;margin-bottom:28px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.msg{color:var(--tape);min-height:1.5em}
+footer{border-top:2px solid var(--line);padding:24px 5vw;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<header>
+  <a class="logo" href="#/">KAY JAY THE QUIET KID</a>
+  <nav><a href="#/music">Music</a><a href="#/blog">News</a><a href="#/admin">Admin</a></nav>
+</header>
+<main id="app"></main>
+<footer>&copy; Kay Jay The Quiet Kid</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== STEP 1: paste your Supabase values here (see setup steps) ===== */
+const CFG = { url: 'YOUR_SUPABASE_URL', key: 'YOUR_SUPABASE_ANON_KEY' };
+/* ===================================================================== */
+const live = !CFG.url.startsWith('YOUR_');
+const sb = live ? supabase.createClient(CFG.url, CFG.key) : null;
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = d => d ? new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}) : '';
+
+const demo = {
+  songs: [{id:'d1',title:'Sample Song',album:'Sample Album',cover_url:'',embed_url:'',lyrics:'Lyrics show up here.\nAdd your first song in Admin.',release_date:'2026-01-01'}],
+  posts: [{id:'p1',title:'Welcome to the HQ',body:'Connect Supabase to turn this preview into your live site.',created_at:'2026-01-01'}],
+  banner: null
+};
+async function all(t){
+  if(!live) return demo[t];
+  const {data} = await sb.from(t).select('*').order('created_at',{ascending:false});
+  return data || [];
+}
+async function getBanner(){
+  if(!live) return demo.banner;
+  const {data} = await sb.from('settings').select('value').eq('id','banner').maybeSingle();
+  return data ? data.value : null;
+}
+function embed(u){
+  u = (u||'').trim();
+  const m = u.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist)\/(\w+)/);
+  if(m) return `<iframe title="Spotify player" src="https://open.spotify.com/embed/${m[1]}/${m[2]}" height="${m[1]==='track'?152:380}" loading="lazy" allow="encrypted-media"></iframe>`;
+  if(/^https:\/\/music\.apple\.com\//.test(u)) return `<iframe title="Apple Music player" src="${esc(u.replace('music.apple.com','embed.music.apple.com'))}" height="175" loading="lazy" allow="autoplay *; encrypted-media *"></iframe>`;
+  return '';
+}
+const cover = (s,cls='') => s.cover_url ? `<img class="${cls}" src="${esc(s.cover_url)}" alt="${esc(s.title)} cover" loading="lazy">` : `<div class="ph ${cls}"></div>`;
+
+/* ----- banner + countdown ----- */
+let tick;
+async function renderBanner(){
+  const b = await getBanner(), el = document.getElementById('banner');
+  clearInterval(tick);
+  if(!b || !b.on || !b.text){ el.style.display='none'; return; }
+  el.style.display='block';
+  const draw = () => {
+    let t = esc(b.text);
+    if(b.date){
+      const ms = new Date(b.date) - Date.now();
+      if(ms > 0){
+        const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
+        t += ` | ${d}d ${h}h ${m}m ${s}s`;
+      }
+    }
+    el.innerHTML = `<span>${t}</span>`;
+  };
+  draw(); tick = setInterval(draw, 1000);
+}
+
+/* ----- pages ----- */
+async function home(){
+  const [songs,posts] = await Promise.all([all('songs'),all('posts')]);
+  const s = songs[0];
+  app.innerHTML = `
+  <section class="hero"><h1>KAY JAY<small>THE QUIET KID</small></h1>
+  <p>Underrated. Unheard of. Not for long. Music, lyrics and news, straight from the source.</p></section>
+  ${s?`<h2>Latest drop</h2><a class="song" href="#/song/${s.id}" style="max-width:380px">${cover(s)}<b>${esc(s.title)}</b><i>${esc(s.album)}</i></a>${embed(s.embed_url)}`:''}
+  <h2 style="margin-top:48px">Latest news</h2>${posts.slice(0,3).map(postCard).join('')||'<p class="meta">No posts yet.</p>'}`;
+}
+const postCard = p => `<div class="post"><a href="#/post/${p.id}"><h3>${esc(p.title)}</h3></a><div class="meta">${fmt(p.created_at)}</div></div>`;
+
+async function music(){
+  const songs = await all('songs');
+  app.innerHTML = `<h2>Music</h2><div class="grid">${songs.map(s=>`<a class="song" href="#/song/${s.id}">${cover(s)}<b>${esc(s.title)}</b><i>${esc(s.album)} ${s.release_date?'| '+fmt(s.release_date):''}</i></a>`).join('')||'<p class="meta">Nothing here yet.</p>'}</div>`;
+}
+async function song(id){
+  const s = (await all('songs')).find(x=>x.id===id);
+  if(!s){ app.innerHTML='<p>Song not found. <a href="#/music">Back to music</a></p>'; return; }
+  document.title = s.title+' | Kay Jay The Quiet Kid';
+  app.innerHTML = `<p><a href="#/music">Back to music</a></p><h2>${esc(s.title)}</h2><p class="meta">${esc(s.album)} ${s.release_date?'| '+fmt(s.release_date):''}</p>${cover(s,'cover')}${embed(s.embed_url)}${s.lyrics?`<div class="lyrics">${esc(s.lyrics)}</div>`:''}`;
+}
+async function blog(){
+  const posts = await all('posts');
+  app.innerHTML = `<h2>News</h2>${posts.map(postCard).join('')||'<p class="meta">No posts yet.</p>'}`;
+}
+async function post(id){
+  const p = (await all('posts')).find(x=>x.id===id);
+  if(!p){ app.innerHTML='<p>Post not found. <a href="#/blog">Back to news</a></p>'; return; }
+  app.innerHTML = `<p><a href="#/blog">Back to news</a></p><h2>${esc(p.title)}</h2><p class="meta">${fmt(p.created_at)}</p><div class="body">${esc(p.body)}</div>`;
+}
+
+/* ----- admin ----- */
+async function admin(){
+  if(!live){ app.innerHTML='<h2>Admin</h2><p>Add your Supabase URL and key at the top of this file first.</p>'; return; }
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){
+    app.innerHTML = `<h2>Admin login</h2><div class="panel"><label>Email<input id="em" type="email" autocomplete="username"></label><label>Password<input id="pw" type="password" autocomplete="current-password"></label><button id="go">Log in</button><p class="msg" id="m"></p></div>`;
+    document.getElementById('go').onclick = async () => {
+      const {error} = await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});
+      if(error) m.textContent = 'Login failed: ' + error.message; else admin();
+    };
+    return;
+  }
+  const [songs,posts,b] = await Promise.all([all('songs'),all('posts'),getBanner()]);
+  const bv = b || {text:'',date:'',on:false};
+  app.innerHTML = `<h2>Admin</h2><button class="ghost" id="out">Log out</button><p class="msg" id="m"></p>
+  <div class="panel"><h3>Drop banner</h3>
+    <label>Text<input id="bt" value="${esc(bv.text)}" placeholder="New single dropping Friday"></label>
+    <label>Countdown to (optional)<input id="bd" type="datetime-local" value="${esc(bv.date||'')}"></label>
+    <label><input id="bo" type="checkbox" style="width:auto" ${bv.on?'checked':''}> Show banner</label>
+    <button id="bs">Save banner</button></div>
+  <div class="panel"><h3>Add song</h3>
+    <input id="st" placeholder="Title"><input id="sa" placeholder="Album">
+    <input id="se" placeholder="Spotify or Apple Music link">
+    <label>Release date<input id="sd" type="date"></label>
+    <label>Cover image<input id="sf" type="file" accept="image/*"></label>
+    <textarea id="sl" placeholder="Lyrics"></textarea><button id="ss">Save song</button></div>
+  <div class="panel"><h3>New post</h3><input id="pt" placeholder="Title"><textarea id="pb" placeholder="Write your post"></textarea><button id="ps">Publish post</button></div>
+  <div class="panel"><h3>Manage</h3>${songs.map(s=>`<div class="row"><span>Song: ${esc(s.title)}</span><button class="ghost" data-t="songs" data-id="${s.id}">Delete</button></div>`).join('')}${posts.map(p=>`<div class="row"><span>Post: ${esc(p.title)}</span><button class="ghost" data-t="posts" data-id="${p.id}">Delete</button></div>`).join('')}</div>`;
+  const say = t => m.textContent = t;
+  out.onclick = async () => { await sb.auth.signOut(); admin(); };
+  bs.onclick = async () => {
+    const {error} = await sb.from('settings').upsert({id:'banner',value:{text:bt.value,date:bd.value,on:bo.checked}});
+    say(error?'Save failed: '+error.message:'Banner saved.'); renderBanner();
+  };
+  ss.onclick = async () => {
+    if(!st.value.trim()) return say('Add a song title first.');
+    let url = '';
+    if(sf.files[0]){
+      const f = sf.files[0], path = Date.now()+'-'+f.name.replace(/[^\w.]/g,'_');
+      const up = await sb.storage.from('covers').upload(path,f);
+      if(up.error) return say('Cover upload failed: '+up.error.message);
+      url = sb.storage.from('covers').getPublicUrl(path).data.publicUrl;
+    }
+    const {error} = await sb.from('songs').insert({title:st.value.trim(),album:sa.value,embed_url:se.value,lyrics:sl.value,release_date:sd.value||null,cover_url:url});
+    say(error?'Save failed: '+error.message:'Song saved.'); if(!error) admin();
+  };
+  ps.onclick = async () => {
+    if(!pt.value.trim()) return say('Add a post title first.');
+    const {error} = await sb.from('posts').insert({title:pt.value.trim(),body:pb.value});
+    say(error?'Publish failed: '+error.message:'Post published.'); if(!error) admin();
+  };
+  app.querySelectorAll('[data-id]').forEach(btn => btn.onclick = async () => {
+    if(!confirm('Delete this for good?')) return;
+    await sb.from(btn.dataset.t).delete().eq('id',btn.dataset.id); admin();
+  });
+}
+
+/* ----- router ----- */
+async function route(){
+  const [,page,id] = (location.hash.slice(1)||'/').split('/');
+  document.title = 'Kay Jay The Quiet Kid | HQ';
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href')==='#/'+page));
+  window.scrollTo(0,0);
+  try{
+    if(page==='music') await music();
+    else if(page==='song') await song(id);
+    else if(page==='blog') await blog();
+    else if(page==='post') await post(id);
+    else if(page==='admin') await admin();
+    else await home();
+  }catch(e){ app.innerHTML='<p>Something went wrong loading this page. Refresh and try again.</p>'; }
+}
+addEventListener('hashchange', route);
+renderBanner(); route();
+</script>
+</body>
+</html>
